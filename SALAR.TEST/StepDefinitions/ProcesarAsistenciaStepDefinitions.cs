@@ -96,14 +96,21 @@ namespace SALAR.TEST.StepDefinitions
         #region Metodos
         void EliminaElProcesamientoDeLasSubestacionesSeleccionadas()
         {
-            IWebElement div = _driver.FindElement(By.Id("divResultado"));
+            WebDriverWait wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(EnviromentLocal.duracion));
+            IWebElement div = wait.Until(ExpectedConditions.ElementExists(By.Id("divResultado")));
             if (div != null)
             {
                 Thread.Sleep(EnviromentLocal.duracion);
                 foreach (Subestacion eSubestacion in lSubestaciones)
                 {
-                    Thread.Sleep(EnviromentLocal.duracion);
-                    IList<IWebElement> rows = element.GetRowsTableDiv("divResultado");
+                    Thread.Sleep(200);
+                    IList<IWebElement> rows = wait.Until(driver =>
+                    {
+                        var tabla = element.GetRowsTableDiv("divResultado");
+                        return (tabla != null && tabla.Count > 0) ? tabla : null;
+                    });
+                    //IList<IWebElement> rows = element.GetRowsTableDiv("divResultado");
+
                     var filteredRows = rows.Where(row => row.GetAttribute("idsubestacion") == eSubestacion.Id.ToString()).FirstOrDefault();
                     if (filteredRows != null && filteredRows.FindElements(By.ClassName("eliminar")).Count() > 0)
                     {
@@ -123,15 +130,27 @@ namespace SALAR.TEST.StepDefinitions
 
         void ReprogramaLasSubestacionesSeleccionadasDeFormaCompleta()
         {
-            Thread.Sleep(EnviromentLocal.duracion);
-            IWebElement div = _driver.FindElement(By.Id("divResultado"));
+            WebDriverWait wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(EnviromentLocal.duracion));
+            wait.Until(driver => driver.FindElement(By.Id("divResultado")).Displayed);
+            IWebElement div = wait.Until(ExpectedConditions.ElementExists(By.Id("divResultado")));
             if (div != null)
             {
                 foreach (Subestacion eSubestacion in lSubestaciones)
                 {
-                    Thread.Sleep(EnviromentLocal.duracion);
-                    IList<IWebElement> rows = element.GetRowsTableDiv("divResultado");
-                    var filteredRows = rows.Where(row => row.GetAttribute("data-idsubestacion") == eSubestacion.Id.ToString()).FirstOrDefault();
+                    Thread.Sleep(200);
+                    IList<IWebElement> rows = wait.Until(driver =>
+                    {
+                        var divActual = driver.FindElements(By.Id("divResultado"));
+
+                        IList<IWebElement> tbody = divActual.First().FindElements(By.TagName("tbody"));
+                        return tbody == null || tbody.Count == 0 ? null : tbody.First().FindElements(By.TagName("tr"));
+
+                        /*var tabla = element.GetRowsTableDiv("divResultado");
+                        return (tabla != null && tabla.Count > 0) ? tabla : null;*/
+                    });
+
+                    //IList<IWebElement> rows = element.GetRowsTableDiv("divResultado");
+                    IWebElement filteredRows = rows.Where(row => row.GetAttribute("data-idsubestacion") == eSubestacion.Id.ToString()).FirstOrDefault();
                     if (filteredRows != null)
                     {
                         IWebElement btnReprogramar = filteredRows.FindElement(By.ClassName("reprogramar"));
@@ -155,25 +174,31 @@ namespace SALAR.TEST.StepDefinitions
 
         void ProcesaLasAsistenciasDeLasSubestacionesSeleccionadas()
         {
-            IWebElement div = _driver.FindElement(By.Id("divResultado"));
+            WebDriverWait wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(EnviromentLocal.duracion));
+            wait.Until(driver => driver.FindElement(By.Id("divResultado")).Displayed);
+            IWebElement div = wait.Until(ExpectedConditions.ElementExists(By.Id("divResultado")));
+
             if (div != null)
             {
                 foreach (Subestacion eSubestacion in lSubestaciones)
                 {
-                    Thread.Sleep(EnviromentLocal.duracion);
-                    IList<IWebElement> rows = element.GetRowsTableDiv("divResultado");
+                    Thread.Sleep(200);
+                    IList<IWebElement> rows = wait.Until(driver =>
+                    {
+                        var tabla = element.GetRowsTableDiv("divResultado");
+                        return (tabla != null && tabla.Count > 0) ? tabla : null;
+                    });
                     var filteredRows = rows.Where(row => row.GetAttribute("idsubestacion") == eSubestacion.Id.ToString()).FirstOrDefault();
                     if (filteredRows != null && filteredRows.FindElements(By.ClassName("procesar")).Count() > 0)
                     {
-                        IWebElement btnEliminar = filteredRows.FindElement(By.ClassName("procesar"));
-                        if (btnEliminar != null)
+                        IWebElement btnProcesar = filteredRows.FindElement(By.ClassName("procesar"));
+                        if (btnProcesar != null)
                         {
-                            btnEliminar.Click();
+                            btnProcesar.Click();
 
                             element.ClickDialogButton("SI");
                             AjaxHerper.AjaxToComplete(_driver);
                             element.ClickDialogButton("Aceptar");
-                            Thread.Sleep(EnviromentLocal.duracion);
                         }
                     }
                 }
@@ -183,7 +208,8 @@ namespace SALAR.TEST.StepDefinitions
         void VerificaQueLaAsistenciaFueProcesadaParaLasSubestacionesSeleccionadas()
         {
             List<string> lMensajes = new List<string>();
-            IWebElement div = _driver.FindElement(By.Id("divResultado"));
+            WebDriverWait wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(EnviromentLocal.duracion));
+            IWebElement div = wait.Until(ExpectedConditions.ElementExists(By.Id("divResultado")));
             if (div != null)
             {
                 Thread.Sleep(EnviromentLocal.duracion);
@@ -196,6 +222,7 @@ namespace SALAR.TEST.StepDefinitions
                     {
                         lMensajes.Add($"La subeestación '{eSubestacion.Id}' no se ha programado.");
                     }
+                    Thread.Sleep(EnviromentLocal.duracion);
                 }
                 if (lMensajes.Count() > 0)
                 {

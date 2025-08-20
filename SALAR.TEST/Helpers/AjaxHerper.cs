@@ -12,7 +12,7 @@ namespace SALAR.TEST.Helpers
     {
         public static void AjaxToComplete(IWebDriver driver)
         {
-            WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+            WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(EnviromentLocal.duracion));
             wait.Until(d =>
             {
                 var fondoEspera = d.FindElements(By.ClassName("fondoEsperaAjax")).FirstOrDefault();

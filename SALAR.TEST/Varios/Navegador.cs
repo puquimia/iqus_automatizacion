@@ -16,7 +16,7 @@ namespace SALAR.TEST.Varios
 
         public IWebDriver ConfigurarDriver()
         {
-            IWebDriver driver;
+            IWebDriver driver = null;
             if (EnviromentLocal.Navegador == Constantes.NAVEGADOR_DRIVERTIPO_EDGE)
             {
                 EdgeOptions options = new EdgeOptions();
@@ -63,7 +63,6 @@ namespace SALAR.TEST.Varios
                     options.AddArgument("--headless");
                     options.AddArgument("--disable-gpu");
                 }
-                driver = new ChromeDriver(options);
             }
             else if ((int)EnviromentLocal.Navegador == Constantes.NAVEGADOR_DRIVERTIPO_FIREFOX)
             {
@@ -75,7 +74,6 @@ namespace SALAR.TEST.Varios
                 options.SetPreference("network.certificate.allow_invalid", true); // Equivalente a --ignore-certificate-errors
                 options.SetPreference("security.mixed_content.block_active_content", false); // Equivalente a --allow-running-insecure-content
                 options.SetPreference("security.fileuri.strict_origin_policy", false); // Equivalente a --disable-web-security
-                driver.Manage().Window.Maximize();
 
                 // Modo headless si no se debe mostrar el navegador
                 if (!EnviromentLocal.mostrarNavegador)

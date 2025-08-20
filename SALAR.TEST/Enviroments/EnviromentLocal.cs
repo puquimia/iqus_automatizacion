@@ -11,11 +11,11 @@ public class EnviromentLocal
 
     public const int Navegador = Constantes.NAVEGADOR_DRIVERTIPO_EDGE;
 
-    public const string cuenta = "6485963";
+    public const string cuenta = "5";
     public const string contrasena = "adm1";
     public const int idEmpresa = 234;
 
-    public const bool mostrarNavegador = true;
+    public const bool mostrarNavegador = false;
 
     public const int duracion = 50;
 }
